@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animation Club - Admin System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Bebas+Neue&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #020617;
+            --bg-glass: rgba(15, 23, 42, 0.6);
+            --bg-card: #0f172a;
+            --border: #1e293b;
+            --primary: #f43f5e;
+            --primary-hover: #e11d48;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top right, #1e0b11, var(--bg-base) 40%);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- LOGIN OVERLAY --- */
+        #loginOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .login-box {
+            background: var(--bg-card);
+            padding: 3.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            text-align: center;
+        }
+
+        .login-box h2 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 3rem;
+            letter-spacing: 2px;
+            margin-bottom: 2.5rem;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(244, 63, 94, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            background: #020617;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.1);
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 0.9rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 10px 20px -10px rgba(244, 63, 94, 0.5);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -10px rgba(244, 63, 94, 0.6);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: auto;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-danger {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.2);
+            color: var(--primary);
+            width: auto;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .btn-danger:hover {
+            background: var(--primary);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* --- DASHBOARD LAYOUT --- */
+        #dashboard {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.2);
+            z-index: 20;
+        }
+
+        .sidebar-header {
+            padding: 2.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .sidebar-header h1 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            color: #fff;
+        }
+
+        .sidebar-header h1 span {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            flex: 1;
+            padding: 2rem 1rem;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            color: var(--text-dim);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 500;
+            border-radius: 12px;
+            font-size: 1.05rem;
+        }
+
+        .nav-link-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(244, 63, 94, 0.15), transparent);
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+            border-radius: 0 12px 12px 0;
+            font-weight: 600;
+        }
+
+        /* NOTIFICATION BADGE */
+        .badge {
+            background: var(--primary);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 999px;
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.4);
+            display: none;
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .sidebar-footer {
+            padding: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            background: transparent;
+            position: relative;
+        }
+
+        .topbar {
+            padding: 2.5rem 3rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .topbar h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .view-section {
+            display: none;
+            padding: 3rem;
+            animation: fadeUp 0.4s ease forwards;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- CARDS & TABLES --- */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 2rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1.2rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .data-table th {
+            background: rgba(0, 0, 0, 0.2);
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.01);
+        }
+
+        .empty-state {
+            padding: 4rem;
+            text-align: center;
+            color: var(--text-dim);
+        }
+
+        /* --- GRIDS --- */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .item-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* --- TOAST --- */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            color: white;
+            border: 1px solid var(--border);
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            transform: translateY(150%);
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .toast::before {
+            content: '✓';
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN -->
+    <div id="loginOverlay">
+        <div class="login-box">
+            <h2>ADMIN<span>CTRL</span></h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn" style="margin-top:1rem;">Access Secure Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>ANI<span>CLUB</span></h1>
+                <p style="color:var(--text-dim); font-size:0.8rem; margin-top:0.2rem; letter-spacing:1px;">COMMAND
+                    CENTER</p>
+            </div>
+            <ul class="nav-links">
+                <li class="nav-link active" onclick="switchView(this, 'messages')">
+                    <div class="nav-link-left"><span>✉️</span> Messages</div>
+                    <span id="msgBadge" class="badge">0</span>
+                </li>
+                <li class="nav-link" onclick="switchView(this, 'applications')">
+                    <div class="nav-link-left"><span>📋</span> Applications</div>
+                    <span id="appBadge" class="badge">0</span>
+                </li>
+                <li class="nav-link" onclick="switchView(this, 'events')">
+                    <div class="nav-link-left"><span>📅</span> Events</div>
+                </li>
+                <li class="nav-link" onclick="switchView(this, 'gallery')">
+                    <div class="nav-link-left"><span>🖼️</span> Gallery</div>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn btn-outline" style="width: 100%; border-color:var(--border);"
+                    onclick="logout()">Disconnect</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="topbar">
+                <h2 id="topbarTitle">Messages Inbox</h2>
+                <div style="font-size:0.85rem; color:var(--text-dim);">Logged in securely</div>
+            </div>
+
+            <!-- MESSAGES VIEW -->
+            <div id="view-messages" class="view-section active">
+                <div class="glass-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Sender info</th>
+                                <th>Message Content</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="messagesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- APPLICATIONS VIEW -->
+            <div id="view-applications" class="view-section">
+                <div class="glass-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Applied On</th>
+                                <th>Applicant</th>
+                                <th>Details</th>
+                                <th>Motivation</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applicationsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- EVENTS VIEW -->
+            <div id="view-events" class="view-section">
+                <div class="glass-card" style="padding:2.5rem;">
+                    <h3 style="margin-bottom:1.5rem; font-size:1.2rem;">Publish New Event</h3>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+                        <input type="text" id="evTitle" placeholder="Event Title" class="form-group input"
+                            style="width:100%; padding:1rem; background:#020617; border:1px solid var(--border); color:#fff; border-radius:8px;">
+                        <input type="date" id="evDate" class="form-group input"
+                            style="width:100%; padding:1rem; background:#020617; border:1px solid var(--border); color:#fff; border-radius:8px;">
+                        <input type="text" id="evTime" placeholder="Time (e.g. 10:00 AM)" class="form-group input"
+                            style="width:100%; padding:1rem; background:#020617; border:1px solid var(--border); color:#fff; border-radius:8px;">
+                        <input type="text" id="evVenue" placeholder="Venue location" class="form-group input"
+                            style="width:100%; padding:1rem; background:#020617; border:1px solid var(--border); color:#fff; border-radius:8px;">
+                    </div>
+                    <textarea id="evDesc" placeholder="Describe the event visually..."
+                        style="width:100%; padding:1rem; background:#020617; border:1px solid var(--border); color:#fff; border-radius:8px; margin-top:1.5rem; min-height:100px; resize:vertical;"></textarea>
+                    <button class="btn" style="margin-top:1.5rem; width:auto; padding:0.8rem 2rem;"
+                        onclick="createEvent()">Publish Event</button>
+                </div>
+                <h3 style="margin-bottom:1.5rem; font-size:1.2rem; color:var(--text-dim);">Live Events</h3>
+                <div class="grid-cards" id="eventsGrid"></div>
+            </div>
+
+            <!-- GALLERY VIEW -->
+            <div id="view-gallery" class="view-section">
+                <div class="glass-card" style="padding:2.5rem;">
+                    <h3 style="margin-bottom:1.5rem; font-size:1.2rem;">Upload to Gallery</h3>
+                    <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+                        <input type="file" id="galFile" accept="image/*"
+                            style="background:#020617; padding:0.7rem; border:1px solid var(--border); border-radius:8px; flex:1; min-width:200px;">
+                        <input type="text" id="galTitle" placeholder="Image Title"
+                            style="padding:1rem; background:#020617; border:1px solid var(--border); color:#fff; border-radius:8px; flex:2; min-width:200px;">
+                        <select id="galCat"
+                            style="padding:1rem; background:#020617; border:1px solid var(--border); color:#fff; border-radius:8px; flex:1; min-width:150px;">
+                            <option value="workshop">Workshop</option>
+                            <option value="competition">Competition</option>
+                            <option value="social">Social</option>
+                        </select>
+                        <button class="btn" style="width:auto; padding:0.9rem 2rem;" onclick="uploadPhoto()">Upload
+                            Image</button>
+                    </div>
+                </div>
+                <h3 style="margin-bottom:1.5rem; font-size:1.2rem; color:var(--text-dim);">Published Media</h3>
+                <div class="grid-cards" id="galleryGrid"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Action applied successfully</div>
+
+    <script>
+        const API = 'http://localhost:5000/api';
+        let token = localStorage.getItem('aniclub_token');
+
+        // Check auth on load
+        if (token) {
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'flex';
+            initializeDashboard();
+        }
+
+        function initializeDashboard() {
+            loadData('messages');
+            updateBadges();
+        }
+
+        // --- AUTH ---
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+
+            try {
+                const res = await fetch(`${API}/admin/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: u, password: p })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    token = data.token;
+                    localStorage.setItem('aniclub_token', token);
+                    document.getElementById('loginOverlay').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'flex';
+                    showToast('Authentication complete');
+                    initializeDashboard();
+                } else {
+                    alert(data.message || 'Login failed');
+                }
+            } catch (err) {
+                alert('Connection to backend failed. Make sure terminal is running.');
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('aniclub_token');
+            location.reload();
+        }
+
+        function authHeaders() {
+            return { 'Authorization': `Bearer ${token}` };
+        }
+
+        // --- NAVIGATION ---
+        function switchView(el, view) {
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(`view-${view}`).classList.add('active');
+
+            const titles = { messages: 'Messages Inbox', applications: 'Applications Register', events: 'Events Manager', gallery: 'Media Gallery' };
+            document.getElementById('topbarTitle').textContent = titles[view];
+            loadData(view);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // --- BADGES ---
+        async function updateBadges() {
+            try {
+                const r1 = await fetch(`${API}/messages`, { headers: authHeaders() });
+                if (r1.ok) {
+                    const d1 = await r1.json();
+                    document.getElementById('msgBadge').textContent = d1.length;
+                    document.getElementById('msgBadge').style.display = d1.length > 0 ? 'inline-block' : 'none';
+                }
+                const r2 = await fetch(`${API}/applications`, { headers: authHeaders() });
+                if (r2.ok) {
+                    const d2 = await r2.json();
+                    document.getElementById('appBadge').textContent = d2.length;
+                    document.getElementById('appBadge').style.display = d2.length > 0 ? 'inline-block' : 'none';
+                }
+            } catch (e) { }
+        }
+
+        // --- DATA LOADING & RENDER ---
+        async function loadData(view) {
+            try {
+                const res = await fetch(`${API}/${view}`, { headers: authHeaders() });
+                if (res.status === 401) return logout();
+                const data = await res.json();
+
+                if (view === 'messages') renderMessages(data);
+                if (view === 'applications') renderApplications(data);
+                if (view === 'events') renderEvents(data);
+                if (view === 'gallery') renderGallery(data);
+            } catch (err) {
+                console.error('Failed to load', err);
+            }
+        }
+
+        function renderMessages(data) {
+            const tbody = document.getElementById('messagesTable');
+            if (data.length === 0) return tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state">No messages right now</div></td></tr>`;
+            tbody.innerHTML = data.map(m => `
+                <tr>
+                    <td><div style="font-size:0.85rem; color:var(--text-dim);">${new Date(m.date).toLocaleString()}</div></td>
+                    <td><div style="font-weight:600;">${m.name}</div><a href="mailto:${m.email}" style="color:var(--primary); font-size:0.85rem; text-decoration:none;">${m.email}</a></td>
+                    <td><div style="max-height:60px; overflow-y:auto; padding-right:1rem; font-size:0.95rem; color:#cbd5e1; line-height:1.5;">${m.message}</div></td>
+                    <td style="text-align:right;"><button class="btn-danger" onclick="deleteMessage('${m._id}')">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderApplications(data) {
+            const tbody = document.getElementById('applicationsTable');
+            if (data.length === 0) return tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state">No applications right now</div></td></tr>`;
+            tbody.innerHTML = data.map(a => `
+                <tr>
+                    <td><div style="font-size:0.85rem; color:var(--text-dim);">${new Date(a.date).toLocaleDateString()}</div></td>
+                    <td><div style="font-weight:600;">${a.name}</div><a href="mailto:${a.email}" style="color:var(--primary); font-size:0.85rem; text-decoration:none;">${a.email}</a></td>
+                    <td><div style="font-weight:500;">${a.regNo}</div><div style="font-size:0.8rem; color:var(--text-dim);">${a.school} · ${a.year}</div></td>
+                    <td><span style="background:rgba(244,63,94,0.15); color:var(--primary); border:1px solid rgba(244,63,94,0.3); padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:600; text-transform:uppercase;">${a.domain}</span></td>
+                    <td><div style="max-height:80px; overflow-y:auto; font-size:0.9rem; color:#cbd5e1; line-height:1.5;">${a.whyJoin}</div></td>
+                    <td style="text-align:right;"><button class="btn-danger" onclick="deleteApplication('${a._id}')">Dismiss</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderEvents(data) {
+            const grid = document.getElementById('eventsGrid');
+            if (data.length === 0) return grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">No upcoming events</div>`;
+            grid.innerHTML = data.map(e => `
+                <div class="item-card">
+                    <div class="card-body">
+                        <div style="color:var(--primary); font-size:0.85rem; font-weight:700; margin-bottom:0.8rem; letter-spacing:1px; text-transform:uppercase;">${new Date(e.date).toLocaleDateString()} at ${e.time}</div>
+                        <h4 style="font-size:1.3rem; margin-bottom:0.8rem;">${e.title}</h4>
+                        <div style="display:flex; align-items:center; gap:0.5rem; color:var(--text-dim); font-size:0.85rem; margin-bottom:1rem; background:rgba(255,255,255,0.03); padding:0.5rem; border-radius:6px;">
+                            <span>📍</span> ${e.venue}
+                        </div>
+                        <p style="color:#cbd5e1; font-size:0.9rem; margin-bottom:1.5rem; line-height:1.6;">${e.description}</p>
+                        <button class="btn-danger" style="width:100%; border-color:transparent;" onclick="deleteEvent('${e._id}')">Permanently Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderGallery(data) {
+            const grid = document.getElementById('galleryGrid');
+            if (data.length === 0) return grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">Gallery is empty. Upload some media!</div>`;
+            grid.innerHTML = data.map(g => `
+                <div class="item-card">
+                    <img src="http://localhost:5000${g.imageUrl}" class="card-img" onerror="this.src='https://via.placeholder.com/300x200?text=Upload+Issue'">
+                    <div class="card-body">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <h4 style="font-size:1.1rem; margin-bottom:0.2rem;">${g.title}</h4>
+                                <span style="font-size:0.75rem; color:var(--primary); font-weight:600; text-transform:uppercase; letter-spacing:1px;">#${g.category}</span>
+                            </div>
+                            <button class="btn-outline" style="border-color:rgba(244,63,94,0.4); color:var(--primary);" onclick="deletePhoto('${g._id}')">Remove</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- CRUD ACTIONS ---
+        async function deleteMessage(id) {
+            if (confirm('Delete this message?')) {
+                const res = await fetch(`${API}/messages/${id}`, { method: 'DELETE', headers: authHeaders() });
+                if (res.ok) { showToast('Message deleted'); loadData('messages'); updateBadges(); }
+            }
+        }
+
+        async function deleteApplication(id) {
+            if (confirm('Dismiss this application?')) {
+                const res = await fetch(`${API}/applications/${id}`, { method: 'DELETE', headers: authHeaders() });
+                if (res.ok) { showToast('Application dismissed'); loadData('applications'); updateBadges(); }
+            }
+        }
+
+        async function createEvent() {
+            const title = document.getElementById('evTitle').value.trim();
+            const date = document.getElementById('evDate').value;
+            const time = document.getElementById('evTime').value.trim();
+            const venue = document.getElementById('evVenue').value.trim();
+            const description = document.getElementById('evDesc').value.trim();
+
+            if (!title || !date) {
+                showToast('⚠️ Please fill in Event Title and Date!');
+                return;
+            }
+
+            const payload = { title, date, time, venue, description };
+
+            try {
+                const res = await fetch(`${API}/events`, {
+                    method: 'POST',
+                    headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    showToast('✅ Event published live!');
+                    loadData('events');
+                    document.getElementById('evTitle').value = '';
+                    document.getElementById('evDate').value = '';
+                    document.getElementById('evTime').value = '';
+                    document.getElementById('evVenue').value = '';
+                    document.getElementById('evDesc').value = '';
+                } else {
+                    const errData = await res.json().catch(() => ({ message: res.statusText }));
+                    showToast('❌ Failed: ' + (errData.message || res.statusText));
+                    console.error('Event creation failed:', res.status, errData);
+                }
+            } catch (error) {
+                console.error('Network error creating event:', error);
+                showToast('⚠️ Cannot reach server. Is the backend running?');
+            }
+        }
+
+        async function deleteEvent(id) {
+            if (!confirm('Permanently delete this event?')) return;
+            try {
+                const res = await fetch(`${API}/events/${id}`, { method: 'DELETE', headers: authHeaders() });
+                if (res.ok) {
+                    alert('🗑️ Event removed successfully.');
+                    showToast('Event removed');
+                    loadData('events');
+                } else {
+                    alert('❌ Failed to delete event.');
+                }
+            } catch (err) {
+                alert('⚠️ Server connection failed.');
+            }
+        }
+
+        async function uploadPhoto() {
+            const file = document.getElementById('galFile').files[0];
+            if (!file) return alert('Please select an image to upload!');
+
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('title', document.getElementById('galTitle').value);
+            formData.append('category', document.getElementById('galCat').value);
+
+            const btn = event.target;
+            btn.textContent = "Uploading...";
+
+            try {
+                const res = await fetch(`${API}/gallery`, { method: 'POST', headers: authHeaders(), body: formData });
+
+                btn.textContent = "Upload Image";
+                if (res.ok) {
+                    alert('✅ Image uploaded successfully!');
+                    showToast('Photo secured to server');
+                    loadData('gallery');
+                    document.getElementById('galFile').value = '';
+                    document.getElementById('galTitle').value = '';
+                } else {
+                    alert('❌ Upload failed: Server rejected the file.');
+                }
+            } catch (error) {
+                btn.textContent = "Upload Image";
+                alert('⚠️ Server connection failed. Make sure backend is running.');
+            }
+        }
+
+        async function deletePhoto(id) {
+            if (!confirm('Are you sure you want to delete this photo?')) return;
+            const res = await fetch(`${API}/gallery/${id}`, { method: 'DELETE', headers: authHeaders() });
+            if (res.ok) {
+                alert('🗑️ Photo removed successfully.');
+                loadData('gallery');
+            }
+        }
+    </script>
+</body>
+
+</html>
